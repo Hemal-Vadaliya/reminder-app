@@ -180,4 +180,4 @@ Timezone edge cases (spring-forward gaps, fall-back ambiguity, UTC date boundari
 
 ## 12. Free-tier constraints
 
-This app is designed to run entirely within the free tiers of GitHub Pages, Supabase, and Resend. It does not use a dedicated VM, a paid database, paid hosting, a paid scheduler, or a separate auth provider. Email volume and database usage are bounded by those providers' free-tier limits — review current limits on each provider's pricing page if you expect meaningful traffic, since this app provides no guarantee of unlimited sends or uptime.
+This app is designed to run entirely within the free tiers of GitHub Pages, Supabase, and Resend. It does not use a dedicated VM, a paid database, paid hosting, a paid scheduler, or a separate auth provider. Email volume and database usage are bounded by those providers' free-tier limits — review current limits on each provider's pricing page if you expect meaningful traffic, since this app provides no guarantee of unlimited sends or uptime. 
