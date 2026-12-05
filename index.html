@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Remindly</title>
+    <script>
+      // Apply the saved/preferred theme before first paint to avoid a flash
+      // of the wrong theme.
+      (function () {
+        var stored = localStorage.getItem('remindly-theme')
+        var theme =
+          stored === 'light' || stored === 'dark'
+            ? stored
+            : window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
+        if (theme === 'dark') document.documentElement.classList.add('dark')
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // Restore the path captured by public/404.html's SPA fallback redirect,
+      // before React Router initializes.
+      (function () {
+        var redirect = new URLSearchParams(window.location.search).get('redirect')
+        if (redirect !== null) {
+          var basePath = window.location.pathname
+          window.history.replaceState(null, '', basePath + redirect)
+        }
+      })()
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

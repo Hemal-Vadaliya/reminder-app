@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Remindly</title>
+    <script>
+      // GitHub Pages SPA fallback: GitHub serves this file for any unknown
+      // path (e.g. a refreshed /reminder-app/some-route). It re-encodes the
+      // path into a query string and redirects to the app's base path, where
+      // the inline script in index.html restores it before React Router
+      // mounts. Limitation: a hard refresh on a deep route costs one extra
+      // redirect round-trip; it is not a true server-side rewrite.
+      var pathSegmentsToKeep = 1 // keeps "/reminder-app" from the pathname
+      var location = window.location
+      var redirect =
+        location.protocol +
+        '//' +
+        location.hostname +
+        (location.port ? ':' + location.port : '') +
+        location.pathname
+          .split('/')
+          .slice(0, 1 + pathSegmentsToKeep)
+          .join('/') +
+        '/?redirect=' +
+        encodeURIComponent(
+          location.pathname
+            .split('/')
+            .slice(1 + pathSegmentsToKeep)
+            .join('/') +
+            location.search +
+            location.hash,
+        )
+      location.replace(redirect)
+    </script>
+  </head>
+  <body></body>
+</html>
