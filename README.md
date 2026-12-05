@@ -20,7 +20,7 @@ Users register, log in, and create one-time reminders with a title, description,
 
 ## 3. Prerequisites
 
-- Node.js 20+ and npm
+- Node.js 22+ and npm
 - A Supabase project (already created — this app does not create a new one)
 - A Resend account and API key
 - [Supabase CLI](https://supabase.com/docs/guides/cli) (invoked here via `npx supabase`, no global install required)
