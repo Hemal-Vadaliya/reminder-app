@@ -29,11 +29,10 @@ Deno.serve(async (req) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-  const resendApiKey = Deno.env.get('RESEND_API_KEY')
   const resendFromAddress = Deno.env.get('RESEND_FROM_ADDRESS')
   const dashboardBaseUrl = Deno.env.get('DASHBOARD_URL')
 
-  if (!supabaseUrl || !serviceRoleKey || !resendApiKey || !resendFromAddress || !dashboardBaseUrl) {
+  if (!supabaseUrl || !serviceRoleKey || !resendFromAddress || !dashboardBaseUrl) {
     return new Response(JSON.stringify({ error: 'Server is missing required configuration' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
@@ -72,6 +71,36 @@ Deno.serve(async (req) => {
       continue
     }
 
+    // Each user's reminders are sent through their own Resend account (so
+    // Resend's sandbox "only to your own address" restriction is satisfied
+    // per-user). There is no shared fallback key: a user who hasn't
+    // configured one gets a clear, specific failure instead of silently
+    // reusing another account's key.
+    if (!notification.resend_api_key_secret_id) {
+      await supabase.rpc('mark_notification_failed', {
+        p_notification_id: notification.notification_id,
+        p_error: 'No Resend API key configured for this user',
+        p_retry_delay_seconds: retryDelaySeconds(notification.attempt_count),
+      })
+      results.failed += 1
+      continue
+    }
+
+    const { data: userResendApiKey, error: secretError } = await supabase.rpc(
+      'get_decrypted_secret',
+      { p_secret_id: notification.resend_api_key_secret_id },
+    )
+
+    if (secretError || !userResendApiKey) {
+      await supabase.rpc('mark_notification_failed', {
+        p_notification_id: notification.notification_id,
+        p_error: 'Failed to retrieve Resend API key',
+        p_retry_delay_seconds: retryDelaySeconds(notification.attempt_count),
+      })
+      results.failed += 1
+      continue
+    }
+
     const email = buildReminderEmail({
       title: notification.title,
       description: notification.description,
@@ -80,7 +109,7 @@ Deno.serve(async (req) => {
       dashboardUrl: dashboardBaseUrl,
     })
 
-    const sendResult = await sendEmailViaResend(resendApiKey, resendFromAddress, {
+    const sendResult = await sendEmailViaResend(userResendApiKey, resendFromAddress, {
       to: notification.user_email,
       subject: email.subject,
       html: email.html,

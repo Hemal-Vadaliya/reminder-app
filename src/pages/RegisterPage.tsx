@@ -20,7 +20,7 @@ export function RegisterPage() {
   async function onSubmit(values: RegisterValues) {
     setServerError(null)
     try {
-      const data = await signUp(values.email, values.password)
+      const data = await signUp(values.email, values.password, values.resendApiKey)
       if (data.session) {
         navigate('/', { replace: true })
       } else {
@@ -110,6 +110,35 @@ export function RegisterPage() {
           </div>
 
           {serverError && <p className="text-sm text-red-600">{serverError}</p>}
+
+          <div>
+            <label htmlFor="resendApiKey" className={authLabelClasses}>
+              Resend API key <span className="text-slate-400">(optional)</span>
+            </label>
+            <input
+              id="resendApiKey"
+              type="text"
+              autoComplete="off"
+              placeholder="re_..."
+              className={authInputClasses}
+              {...register('resendApiKey')}
+            />
+            {errors.resendApiKey && (
+              <p className="mt-1 text-sm text-red-600">{errors.resendApiKey.message}</p>
+            )}
+            <p className="mt-1 text-xs text-slate-400">
+              Reminders are emailed through your own{' '}
+              <a
+                href="https://resend.com/api-keys"
+                target="_blank"
+                rel="noreferrer"
+                className="underline"
+              >
+                free Resend account
+              </a>
+              . Without a key, reminder emails can't be sent — you can add one later.
+            </p>
+          </div>
 
           <button
             type="submit"
